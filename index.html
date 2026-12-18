@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Коллекция монет</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; max-width: 800px; margin: 0 auto; }
+        .coin-card { perspective: 1000px; height: 130px; cursor: pointer; }
+        .coin { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 50%; border: 2px solid #ccc; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .coin.flipped { transform: rotateY(180deg); }
+        .front, .back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .front { background-color: #e0e0e0; color: #333; }
+        .back { background-color: #ffd700; color: #555; transform: rotateY(180deg); }
+        .controls { margin-bottom: 20px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 8px; border: 1px solid #aaa; background: white; }
+    </style>
+</head>
+<body>
+    <h1>Коллекция евро Литвы</h1>
+    
+    <div class="controls">
+        <button id="resetBtn">Сбросить всё</button>
+    </div>
+
+    <div class="grid" id="coinGrid"></div>
+
+    <script>
+        const coins = [
+            { id: 'lt_1c', val: '1 цент', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_2c', val: '2 цента', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_5c', val: '5 центов', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_10c', val: '10 центов', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_20c', val: '20 центов', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_50c', val: '50 центов', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_1e', val: '1 евро', sideA: 'Герб (поиск)', sideB: 'Витис' },
+            { id: 'lt_2e', val: '2 евро', sideA: 'Герб (поиск)', sideB: 'Витис' }
+        ];
+
+        const grid = document.getElementById('coinGrid');
+        const state = JSON.parse(localStorage.getItem('lt_coins')) || {};
+
+        function renderCoins() {
+            grid.innerHTML = '';
+            coins.forEach(c => {
+                const isFlipped = !!state[c.id];
+                const card = document.createElement('div');
+                card.className = 'coin-card';
+                card.innerHTML = `
+                    <div class="coin ${isFlipped ? 'flipped' : ''}" data-id="${c.id}">
+                        <div class="front">${c.val}<br>(Поиск)</div>
+                        <div class="back">${c.sideB}<br>${c.val}</div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    const coinEl = card.querySelector('.coin');
+                    coinEl.classList.toggle('flipped');
+                    const flipped = coinEl.classList.contains('flipped');
+                    state[c.id] = flipped;
+                    localStorage.setItem('lt_coins', JSON.stringify(state));
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Сбросить весь прогресс?')) {
+                localStorage.removeItem('lt_coins');
+                for (let key in state) delete state[key];
+                renderCoins();
+            }
+        });
+
+        renderCoins();
+    </script>
+</body>
+</html>
